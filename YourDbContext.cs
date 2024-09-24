@@ -30,9 +30,7 @@ namespace YourNamespace
                 SqlDbType = System.Data.SqlDbType.Int,
                 Direction = System.Data.ParameterDirection.Output
             };
-
-           // await Database.ExecuteSqlRawAsync("EXEC InsertComment @ProductId, @Text", productIdParam, textParam);
-
+            
            // Retrieve the newly inserted ID
         await Database.ExecuteSqlRawAsync("EXEC InsertComment @ProductId, @Text, @Id OUTPUT", productIdParam, textParam, idParam);
         var newCommentId = (int)idParam.Value;
