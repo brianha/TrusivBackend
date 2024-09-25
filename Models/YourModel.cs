@@ -13,4 +13,11 @@ namespace YourNamespace.Models
         public string? ProductId { get; set; }
         public string? Text { get; set; }
     }
+
+      public class UserProfile
+    {
+        public int Id { get; set; }
+        public string? Name { get; set; }
+        public Byte[] ProfileImage { get; set; }
+    }
 }

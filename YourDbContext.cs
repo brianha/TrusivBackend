@@ -7,6 +7,8 @@ namespace YourNamespace
 {
     public class YourDbContext : DbContext
     {
+        public DbSet<UserProfile> UserProfile { get; set; }
+
         public YourDbContext(DbContextOptions<YourDbContext> options) : base(options)
         {
         }

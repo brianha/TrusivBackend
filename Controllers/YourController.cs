@@ -10,13 +10,13 @@ namespace YourNamespace.Controllers
     {
 
         private readonly YourDbContext _context;
- private readonly ILogger<YourController> _logger;
+        private readonly ILogger<YourController> _logger;
 
-    public YourController(YourDbContext context, ILogger<YourController> logger)
-    {
-        _context = context;
-        _logger = logger;
-    }
+        public YourController(YourDbContext context, ILogger<YourController> logger)
+        {
+            _context = context;
+            _logger = logger;
+        }
         // public YourController(YourDbContext context)
         // {
         //     _context = context;
@@ -56,4 +56,8 @@ namespace YourNamespace.Controllers
         }
        
     }
+
+
+
+
 }
