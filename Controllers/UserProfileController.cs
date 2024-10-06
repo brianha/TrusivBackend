@@ -49,6 +49,18 @@ public async Task<IActionResult> GetProfileImage(int Id)
 
     return File(userProfile.ProfileImage, "image/jpeg");
 }
+
+  [HttpGet("{Id}")]
+    public async Task<ActionResult<UserProfile>> GetUserProfile(int Id)
+    {
+        var userProfile = await _context.UserProfile.FindAsync(Id);
+        if (userProfile == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(userProfile);
+    }
 }
 
     }

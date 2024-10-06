@@ -19,6 +19,7 @@ namespace YourNamespace
  protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Comments>().ToTable("Comments");
+             modelBuilder.Entity<UserProfile>().ToTable("UserProfile");
         }
 
         public async Task<int> InsertCommentAsync(string productId, string text)
