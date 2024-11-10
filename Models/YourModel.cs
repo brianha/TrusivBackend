@@ -1,36 +1,345 @@
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace YourNamespace.Models
 {
     public class Comments
     {
+        [Key]
+        [Column("id")]
         public int Id { get; set; }
+
+        [Column("product_id")]
         public string? ProductId { get; set; }
+
+        [Column("text")]
         public string? Text { get; set; }
+
         // Add other properties as needed
     }
 
-     public class CommentDto
+    public class CommentDto
     {
+        [Column("product_id")]
         public string? ProductId { get; set; }
+
+        [Column("text")]
         public string? Text { get; set; }
     }
 
-      public class UserProfile
+    public class ProductImage
     {
-        public int Id { get; set; }
-        public string? Name { get; set; }
-        public Byte[]? ProfileImage { get; set; }
-       
-       public int? user_id { get; set; }
-        public string? bio { get; set; }
-        public string? profile_image_url { get; set; }
-        public int? following { get; set; }
-         public int? followers { get; set; }
-        public string? city { get; set; }
-        public string? country { get; set; }
-        public string? phone { get; set; }
-        public string? email { get; set; }
-         public DateTime? birthday { get; set; }
-          public int? reviews { get; set; }
-           public int? productsRated { get; set; }
+        [Key]
+        [Column("image_id")]
+        public int ImageId { get; set; }
+
+        [Column("image_url")]
+        [MaxLength(255)]
+        public string ImageUrl { get; set; }
+
+        [Column("created_at")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+        public DateTime CreatedAt { get; set; }
+
+        [ForeignKey("Product")]
+        [Column("product_id")]
+        public int? ProductId { get; set; }
     }
+
+    public class UserProfile
+    {
+        [Key]
+        [Column("user_id")]
+        public int UserId { get; set; }
+
+        [Column("name")]
+        public string? Name { get; set; }
+
+
+        [Column("bio")]
+        public string? Bio { get; set; }
+
+        [Column("profile_image_url")]
+        public string? ProfileImageUrl { get; set; }
+
+        [Column("following")]
+        public int? Following { get; set; }
+
+        [Column("followers")]
+        public int? Followers { get; set; }
+
+        [Column("city")]
+        public string? City { get; set; }
+
+        [Column("country")]
+        public string? Country { get; set; }
+
+        [Column("phone")]
+        public string? Phone { get; set; }
+
+        [Column("email")]
+        public string? Email { get; set; }
+
+        [Column("birthday")]
+        public DateTime? Birthday { get; set; }
+
+        [Column("reviews")]
+        public int? Reviews { get; set; }
+
+        [Column("products_rated")]
+        public int? ProductsRated { get; set; }
+    }
+
+    public class SocialPost
+    {
+        [Key]
+        [Column("post_id")]
+        public int PostId { get; set; }
+
+        [Column("user_id")]
+        public int UserId { get; set; }
+
+        [Column("post_header")]
+        public string PostHeader { get; set; }
+
+        [Column("content")]
+        public string Content { get; set; }
+
+        [Column("image_url")]
+        public string ImageUrl { get; set; }
+
+        [Column("created_at")]
+        public DateTime CreatedAt { get; set; }
+        [Column("updated_at")]
+        public DateTime UpdatedAt { get; set; }
+
+        [Column("like_count")]
+        public int LikeCount { get; set; }
+
+        [Column("comment_count")]
+        public int CommentCount { get; set; }
+
+        [Column("bookmark_count")]
+        public int BookmarkCount { get; set; }
+
+        [Column("shares_count")]
+        public int SharesCount { get; set; }
+    }
+
+    public class FeedItemDto
+    {
+        [Column("name")]
+        public string Name { get; set; }
+
+        [Column("review_id")]
+        public int? ReviewId { get; set; }
+
+        [Column("rating")]
+        public int Rating { get; set; }
+
+        [Column("average_rating")]
+        public decimal? AverageRating { get; set; }
+
+        [Column("created_at")]
+        public DateTime CreatedAt { get; set; }
+
+        [Column("image_url")]
+        public string ImageUrl { get; set; }
+
+
+        [Column("content")]
+        public string Content { get; set; }
+
+        public string ProductName { get; set; } // New field
+        public string CompanyName { get; set; } // New field
+        public string PostHeader { get; set; } // New field for post header
+
+        [Column("like_count")]
+        public int? LikeCount { get; set; }
+
+        [Column("comment_count")]
+        public int? CommentCount { get; set; }
+
+        [Column("bookmark_count")]
+        public int? BookmarkCount { get; set; }
+
+        [Column("shares_count")]
+        public int? SharesCount { get; set; }
+
+        [Column("type")]
+        public string Type { get; set; }
+    }
+
+    public class CompanyDistributorReview
+    {
+        [Key]
+        [Column("review_id")]
+        public int ReviewId { get; set; }
+
+        [Column("company_distributor_id")]
+        public int CompanyDistributorId { get; set; }
+
+        [Column("review_text")]
+        public string ReviewText { get; set; }
+
+        [Column("user_id")]
+        public int UserId { get; set; }
+
+        [Column("is_company")]
+        public bool IsCompany { get; set; }
+
+        [Column("environmental_rating")]
+        public decimal EnvironmentalRating { get; set; }
+
+        [Column("social_rating")]
+        public decimal SocialRating { get; set; }
+
+        [Column("governance_rating")]
+        public decimal GovernanceRating { get; set; }
+
+        [Column("environmental_comment")]
+        public string EnvironmentalComment { get; set; }
+
+        [Column("social_comment")]
+        public string SocialComment { get; set; }
+
+        [Column("governance_comment")]
+        public string GovernanceComment { get; set; }
+
+        [Column("bookmark_count")]
+        public int? BookmarkCount { get; set; }
+
+        [Column("like_count")]
+        public int? LikeCount { get; set; }
+
+        [Column("comment_count")]
+        public int? CommentCount { get; set; }
+
+        [Column("shares_count")]
+        public int? SharesCount { get; set; }
+
+        [Column("created_at")]
+        public DateTime CreatedAt { get; set; }
+    }
+
+    public class Reviews
+    {
+        [Key]
+        [Column("review_id")]
+        public int ReviewId { get; set; }
+
+        [Column("product_id")]
+        public int ProductId { get; set; }
+
+        [Column("user_id")]
+        public int UserId { get; set; }
+
+        [Column("rating")]
+        public int? Rating { get; set; }
+
+
+
+        [Column("review_text")]
+        public string ReviewText { get; set; }
+
+        [Column("created_at")]
+
+        public DateTime CreatedAt { get; set; }
+
+        [Column("bookmark_count")]
+        public int? BookmarkCount { get; set; }
+
+        [Column("like_count")]
+        public int? LikeCount { get; set; }
+
+        [Column("comment_count")]
+        public int? CommentCount { get; set; }
+
+        [Column("shares_count")]
+        public int? SharesCount { get; set; }
+
+         // Additional sustainability rating columns
+    [Column("environmental_footprint_rating", TypeName = "decimal(3, 1)")]
+    public decimal? EnvironmentalFootprintRating { get; set; }
+
+    [Column("materials_and_resource_use_rating", TypeName = "decimal(3, 1)")]
+    public decimal? MaterialsAndResourceUseRating { get; set; }
+
+    [Column("product_lifecycle_and_durability_rating", TypeName = "decimal(3, 1)")]
+    public decimal? ProductLifecycleAndDurabilityRating { get; set; }
+
+    [Column("chemical_and_health_safety_rating", TypeName = "decimal(3, 1)")]
+    public decimal? ChemicalAndHealthSafetyRating { get; set; }
+
+    [Column("packaging_and_waste_reduction_rating", TypeName = "decimal(3, 1)")]
+    public decimal? PackagingAndWasteReductionRating { get; set; }
+
+    // Additional sustainability comment columns
+    [Column("environmental_footprint_comment")]
+    public string EnvironmentalFootprintComment { get; set; }
+
+    [Column("materials_and_resource_use_comment")]
+    public string MaterialsAndResourceUseComment { get; set; }
+
+    [Column("product_lifecycle_and_durability_comment")]
+    public string ProductLifecycleAndDurabilityComment { get; set; }
+
+    [Column("chemical_and_health_safety_comment")]
+    public string ChemicalAndHealthSafetyComment { get; set; }
+    }
+
+    public class CompanyImage
+    {
+        [Key]
+        [Column("image_id")]
+        public int ImageId { get; set; }
+
+        [Column("image_url")]
+        [MaxLength(255)]
+        public string ImageUrl { get; set; }
+
+        [Column("created_at")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+        public DateTime CreatedAt { get; set; }
+
+        [ForeignKey("Company")]
+        [Column("company_id")]
+        public int? CompanyId { get; set; }
+
+
+
+    }
+
+    public class Product
+    {
+        [Key]
+        [Column("product_id")]
+        public int ProductId { get; set; }
+
+        [Column("product_name")]
+        public string ProductName { get; set; }
+
+        [Column("description")]
+        public string ProductDescription { get; set; }
+
+
+
+        [Column("company_id")]
+        public int CompanyId { get; set; }
+
+    }
+    public class Company
+    {
+        [Key]
+        [Column("company_id")]
+        public int CompanyId { get; set; }
+
+        [Column("company_name")]
+        public string Name { get; set; }
+
+        // Other company-specific properties can go here
+    }
+
+   
+
 }

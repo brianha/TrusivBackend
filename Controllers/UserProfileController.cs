@@ -17,6 +17,71 @@ public class UserProfileController : ControllerBase
         _context = context;
     }
 
+  [HttpPost("CreateProductReview")]
+    public async Task<IActionResult> CreateProductReview([FromBody] Reviews review)
+    {
+        if (review == null)
+        {
+            return BadRequest("Review data is null.");
+        }
+
+        try
+        {
+            // Save the review to the database
+            _context.Reviews.Add(review);
+            await _context.SaveChangesAsync();
+
+            return Ok("Product review created successfully.");
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, $"Internal server error: {ex.Message}");
+        }
+    }
+
+
+
+[HttpPost("CreateCompanyDistributorReview")]
+public async Task<ActionResult<CompanyDistributorReview>> CreateBusinessReview([FromBody] CompanyDistributorReview newReview)
+{
+    if (newReview == null)
+    {
+        return BadRequest("Review data is required");
+    }
+
+    try
+    {
+        _context.CompanyDistributorReviews.Add(newReview);
+        await _context.SaveChangesAsync();
+        return Ok(newReview);
+    }
+    catch (Exception ex)
+    {
+        return StatusCode(500, $"Internal server error: {ex.Message}");
+    }
+}
+
+
+        [HttpPost("CreatePost")]
+        public async Task<ActionResult<SocialPost>> CreatePost([FromBody] SocialPost newPost)
+        {
+            if (newPost == null)
+            {
+                return BadRequest("Post data is required");
+            }
+
+            try
+            {
+                _context.SocialPosts.Add(newPost);
+                await _context.SaveChangesAsync();
+                return Ok(newPost);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"Internal server error: {ex.Message}");
+            }
+        }
+
     [HttpPost("upload")]
     public async Task<IActionResult> UploadProfileImage([FromForm] IFormFile file, [FromForm] int Id)
     {
@@ -39,16 +104,16 @@ public class UserProfileController : ControllerBase
     }
 
     [HttpGet("profileImage/{Id}")]
-public async Task<IActionResult> GetProfileImage(int Id)
-{
-    var userProfile = await _context.UserProfile.FindAsync(Id);
-    if (userProfile == null || userProfile.ProfileImage == null)
-    {
-        return NotFound();
-    }
+// public async Task<IActionResult> GetProfileImage(int Id)
+// {
+//     var userProfile = await _context.UserProfile.FindAsync(Id);
+//     if (userProfile == null || userProfile.ProfileImage == null)
+//     {
+//         return NotFound();
+//     }
 
-    return File(userProfile.ProfileImage, "image/jpeg");
-}
+//     return File(userProfile.ProfileImage, "image/jpeg");
+// }
 
   [HttpGet("{Id}")]
     public async Task<ActionResult<UserProfile>> GetUserProfile(int Id)
@@ -61,6 +126,115 @@ public async Task<IActionResult> GetProfileImage(int Id)
 
         return Ok(userProfile);
     }
+
+  
+[HttpGet("combined-feed")]
+public async Task<ActionResult<IEnumerable<FeedItemDto>>> GetCombinedFeed()
+{
+    // Fetch social posts
+    var socialPosts = await _context.SocialPosts
+        .Join(_context.UserProfile, 
+              post => post.UserId, 
+              user => user.UserId,
+              (post, user) => new FeedItemDto
+              {
+                  Name = user.Name,
+                  CreatedAt = post.CreatedAt,
+                  ImageUrl = post.ImageUrl,
+                  Content = post.Content,
+                  PostHeader = post.PostHeader, // Set PostHeader for social posts
+                  LikeCount = post.LikeCount,
+                  CommentCount = post.CommentCount,
+                  BookmarkCount = post.BookmarkCount,
+                  SharesCount = post.SharesCount,
+                  Type = "social_post"
+              })
+        .ToListAsync();
+
+    // Fetch product reviews
+    var productReviews = await _context.Reviews
+        .Join(_context.UserProfile,
+              review => review.UserId,
+              user => user.UserId,
+              (review, user) => new 
+              {
+                  review,
+                  user
+              })
+        .Join(_context.ProductImage, 
+              reviewUser => reviewUser.review.ProductId,
+              productImage => productImage.ProductId,  // Join on ProductId to fetch image
+              (reviewUser, productImage) => new FeedItemDto
+              {
+                  Name = reviewUser.user.Name,
+                  CreatedAt = reviewUser.review.CreatedAt,
+                  ImageUrl = productImage.ImageUrl,
+                  Content = reviewUser.review.ReviewText,
+                  ReviewId = reviewUser.review.ReviewId,
+                  Rating = reviewUser.review.Rating ?? 1,
+                  LikeCount = reviewUser.review.LikeCount,
+                  CommentCount = reviewUser.review.CommentCount,
+                  BookmarkCount = reviewUser.review.BookmarkCount,
+                  SharesCount = reviewUser.review.SharesCount,
+                  ProductName = _context.Products
+                                       .Where(p => p.ProductId == reviewUser.review.ProductId)
+                                       .Select(p => p.ProductName)
+                                       .FirstOrDefault(), // Fetch ProductName
+                  CompanyName = _context.Companies
+                                        .Where(c => c.CompanyId == _context.Products
+                                                                           .Where(p => p.ProductId == reviewUser.review.ProductId)
+                                                                           .Select(p => p.CompanyId)
+                                                                           .FirstOrDefault())
+                                        .Select(c => c.Name)
+                                        .FirstOrDefault(), // Fetch CompanyName
+                  Type = "product_review"
+              })
+        .ToListAsync();
+
+    // Fetch company or distributor reviews
+    var companyDistributorReviews = await _context.CompanyDistributorReviews
+        .Join(_context.UserProfile,
+              review => review.UserId,
+              user => user.UserId,
+              (review, user) => new 
+              {
+                  review,
+                  user
+              })
+        .Join(_context.CompanyImage,
+              reviewUser => reviewUser.review.CompanyDistributorId,
+              companyImage => companyImage.CompanyId,  // Assuming CompanyId is correct in CompanyImages
+              (reviewUser, companyImage) => new FeedItemDto
+              {
+                  Name = reviewUser.user.Name,
+                  CreatedAt = reviewUser.review.CreatedAt,
+                  ImageUrl = companyImage.ImageUrl,
+                  Content = reviewUser.review.ReviewText,
+                  ReviewId = reviewUser.review.ReviewId,
+                  AverageRating = (reviewUser.review.EnvironmentalRating +
+                                   reviewUser.review.SocialRating +
+                                   reviewUser.review.GovernanceRating) / 3, // Calculate average rating
+                  LikeCount = reviewUser.review.LikeCount,
+                  CommentCount = reviewUser.review.CommentCount,
+                  BookmarkCount = reviewUser.review.BookmarkCount,
+                  SharesCount = reviewUser.review.SharesCount,
+                  CompanyName = _context.Companies
+                                        .Where(c => c.CompanyId == reviewUser.review.CompanyDistributorId)
+                                        .Select(c => c.Name)
+                                        .FirstOrDefault(), // Fetch CompanyName for reviews
+                  Type = "company_distributor_review"
+              })
+        .ToListAsync();
+
+    // Combine and sort by CreatedAt
+    var combinedFeed = socialPosts.Concat(productReviews)
+                                  .Concat(companyDistributorReviews)
+                                  .OrderByDescending(item => item.CreatedAt)
+                                  .ToList();
+
+    return Ok(combinedFeed);
+}
+
 }
 
     }
