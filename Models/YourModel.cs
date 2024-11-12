@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace YourNamespace.Models
 {
@@ -330,16 +331,61 @@ namespace YourNamespace.Models
     }
     public class Company
     {
-        [Key]
+       [Key]
         [Column("company_id")]
         public int CompanyId { get; set; }
 
         [Column("company_name")]
         public string Name { get; set; }
 
+        [Column("company_description")]
+        public string Description { get; set; }
+
+        [Column("esg_score")]
+    [Precision(5, 2)]
+    public decimal? EsgScore { get; set; }
+
+    [Column("environmental_score")]
+    [Precision(5, 2)]
+    public decimal? EnvironmentalScore { get; set; }
+
+    [Column("social_score")]
+    [Precision(5, 2)]
+    public decimal? SocialScore { get; set; }
+
+    [Column("governance_score")]
+    [Precision(5, 2)]
+    public decimal? GovernanceScore { get; set; }
+
+        [Column("created_at")]
+        public DateTime CreatedAt { get; set; }
+
+        [Column("country")]
+        public string Country { get; set; }
+
+        [Column("company_vat_number")]
+        public string CompanyVatNumber { get; set; }
+
+        [Column("reg_number")]
+        public string RegNumber { get; set; }
+
+        [Column("company_adress")]
+        public string CompanyAddress { get; set; }
+
+       
+
         // Other company-specific properties can go here
     }
 
-   
+   public class CompanyDto
+{
+    public string CompanyName { get; set; }
+    public string CompanyDescription { get; set; }
+    public string Country { get; set; }
+    public string CompanyVatNumber { get; set; }
+    public string RegNumber { get; set; }
+    public string CompanyAddress { get; set; }
+     public DateTime CreatedAt { get; set; }
+}
 
 }
