@@ -17,41 +17,41 @@ namespace YourNamespace.Controllers
             _context = context;
         }
 
-//  [HttpPost("AddCompany")]
-//     public async Task<IActionResult> AddCompany([FromBody] CompanyDto companyDto)
-//     {
-//         if (companyDto == null)
-//         {
-//             return BadRequest("Company data is required.");
-//         }
+ [HttpPost("AddCompany")]
+    public async Task<IActionResult> AddCompany([FromBody] CompanyDto companyDto)
+    {
+        if (companyDto == null)
+        {
+            return BadRequest("Company data is required.");
+        }
 
-//         var company = new Company
-//         {
-//             Name = companyDto.CompanyName,
-//             Description = companyDto.CompanyDescription,
-//             Country = companyDto.Country,
-//             CompanyVatNumber = companyDto.CompanyVatNumber,
-//             RegNumber = companyDto.RegNumber,
-//             CompanyAddress = companyDto.CompanyAddress,
-//             CreatedAt = DateTime.UtcNow
-//         };
+        var company = new Company
+        {
+            Name = companyDto.CompanyName,
+            Description = companyDto.CompanyDescription,
+            Country = companyDto.Country,
+            CompanyVatNumber = companyDto.CompanyVatNumber,
+            RegNumber = companyDto.RegNumber,
+            CompanyAddress = companyDto.CompanyAddress,
+            CreatedAt = DateTime.UtcNow
+        };
 
-//         _context.Companies.Add(company);
-//         await _context.SaveChangesAsync();
+        _context.Companies.Add(company);
+        await _context.SaveChangesAsync();
 
-//         return CreatedAtAction(nameof(GetCompany), new { id = company.CompanyId }, company);
-//     }
+        return CreatedAtAction(nameof(GetCompany), new { id = company.CompanyId }, company);
+    }
 
-    // [HttpGet("{id}")]
-    // public async Task<IActionResult> GetCompany(int id)
-    // {
-    //     var company = await _context.Companies.FindAsync(id);
-    //     if (company == null)
-    //     {
-    //         return NotFound();
-    //     }
-    //     return Ok(company);
-    // }
+[HttpGet("CompanyDetails/{id}")]
+    public async Task<IActionResult> GetCompany(int id)
+    {
+        var company = await _context.Companies.FindAsync(id);
+        if (company == null)
+        {
+            return NotFound();
+        }
+        return Ok(company);
+    }
 
 // GET: api/Companies/GetCompanyDetails?name=CompanyName
         [HttpGet("GetCompanyDetails")]
