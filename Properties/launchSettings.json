@@ -4,7 +4,7 @@
     "windowsAuthentication": false,
     "anonymousAuthentication": true,
     "iisExpress": {
-      "applicationUrl": "http://172.20.10.2:32278",
+      "applicationUrl": "http://1ocalhost:32278",
       "sslPort": 44318
     }
   },

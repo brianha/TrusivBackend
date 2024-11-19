@@ -17,43 +17,63 @@ namespace YourNamespace.Controllers
             _context = context;
         }
 
- [HttpPost("AddCompany")]
-    public async Task<IActionResult> AddCompany([FromBody] CompanyDto companyDto)
+        [HttpPost("add")]
+    public async Task<IActionResult> AddProduct([FromBody] Product product)
     {
-        if (companyDto == null)
+        if (product == null || string.IsNullOrEmpty(product.ProductName))
+            return BadRequest("Invalid product data.");
+
+        try
         {
-            return BadRequest("Company data is required.");
+            // Add the new product to the database
+            _context.Products.Add(product);
+            await _context.SaveChangesAsync();
+
+            return Ok("Product added successfully.");
         }
-
-        var company = new Company
+        catch (Exception ex)
         {
-            Name = companyDto.CompanyName,
-            Description = companyDto.CompanyDescription,
-            Country = companyDto.Country,
-            CompanyVatNumber = companyDto.CompanyVatNumber,
-            RegNumber = companyDto.RegNumber,
-            CompanyAddress = companyDto.CompanyAddress,
-            CreatedAt = DateTime.UtcNow
-        };
-
-        _context.Companies.Add(company);
-        await _context.SaveChangesAsync();
-
-        return CreatedAtAction(nameof(GetCompany), new { id = company.CompanyId }, company);
+            return StatusCode(500, $"Internal server error: {ex.Message}");
+        }
     }
 
-[HttpGet("CompanyDetails/{id}")]
-    public async Task<IActionResult> GetCompany(int id)
-    {
-        var company = await _context.Companies.FindAsync(id);
-        if (company == null)
+        [HttpPost("AddCompany")]
+        public async Task<IActionResult> AddCompany([FromBody] CompanyDto companyDto)
         {
-            return NotFound();
-        }
-        return Ok(company);
-    }
+            if (companyDto == null)
+            {
+                return BadRequest("Company data is required.");
+            }
 
-// GET: api/Companies/GetCompanyDetails?name=CompanyName
+            var company = new Company
+            {
+                Name = companyDto.CompanyName,
+                Description = companyDto.CompanyDescription,
+                Country = companyDto.Country,
+                CompanyVatNumber = companyDto.CompanyVatNumber,
+                RegNumber = companyDto.RegNumber,
+                CompanyAddress = companyDto.CompanyAddress,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _context.Companies.Add(company);
+            await _context.SaveChangesAsync();
+
+            return CreatedAtAction(nameof(GetCompany), new { id = company.CompanyId }, company);
+        }
+
+        [HttpGet("CompanyDetails/{id}")]
+        public async Task<IActionResult> GetCompany(int id)
+        {
+            var company = await _context.Companies.FindAsync(id);
+            if (company == null)
+            {
+                return NotFound();
+            }
+            return Ok(company);
+        }
+
+        // GET: api/Companies/GetCompanyDetails?name=CompanyName
         [HttpGet("GetCompanyDetails")]
         public async Task<IActionResult> GetCompanyDetails(string name)
         {
@@ -66,17 +86,17 @@ namespace YourNamespace.Controllers
                 .Where(c => c.Name == name)
                 .Select(c => new
                 {
-                     CompanyId = c.CompanyId,
-        Name = c.Name,
-        Description = c.Description ?? string.Empty,
-        EsgScore = c.EsgScore ?? 0,
-        EnvironmentalScore = c.EnvironmentalScore ?? 0,
-        SocialScore = c.SocialScore ?? 0,
-        GovernanceScore = c.GovernanceScore ?? 0,
-        Country = c.Country ?? "N/A",
-        CompanyVatNumber = c.CompanyVatNumber ?? "N/A",
-        RegNumber = c.RegNumber ?? "N/A",
-        CompanyAddress = c.CompanyAddress ?? "N/A"
+                    CompanyId = c.CompanyId,
+                    Name = c.Name,
+                    Description = c.Description ?? string.Empty,
+                    EsgScore = c.EsgScore ?? 0,
+                    EnvironmentalScore = c.EnvironmentalScore ?? 0,
+                    SocialScore = c.SocialScore ?? 0,
+                    GovernanceScore = c.GovernanceScore ?? 0,
+                    Country = c.Country ?? "N/A",
+                    CompanyVatNumber = c.CompanyVatNumber ?? "N/A",
+                    RegNumber = c.RegNumber ?? "N/A",
+                    CompanyAddress = c.CompanyAddress ?? "N/A"
                 })
                 .FirstOrDefaultAsync();
 
@@ -89,17 +109,21 @@ namespace YourNamespace.Controllers
         }
 
         // GET: api/Company/Search?query=example
-        [HttpGet("Search")]
-        public async Task<ActionResult<IEnumerable<string>>> SearchCompanies([FromQuery] string query)
+       [HttpGet("Search")]
+public async Task<ActionResult<IEnumerable<object>>> SearchCompanies([FromQuery] string query)
+{
+    // Fetch companies whose names contain the search query
+    var companies = await _context.Companies
+        .Where(c => c.Name.Contains(query))
+        .Select(c => new 
         {
-            // Fetch companies whose names contain the search query
-            var companies = await _context.Companies
-                .Where(c => c.Name.Contains(query))
-                .Select(c => c.Name)
-                .ToListAsync();
+            id = c.CompanyId,
+            name = c.Name
+        })
+        .ToListAsync();
 
-            return Ok(companies);
-        }
+    return Ok(companies);
+}
 
         [HttpPost("CreateProductReview")]
         public async Task<IActionResult> CreateProductReview([FromBody] Reviews review)

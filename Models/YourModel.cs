@@ -1,6 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
+
+
 
 namespace YourNamespace.Models
 {
@@ -314,19 +317,78 @@ namespace YourNamespace.Models
     public class Product
     {
         [Key]
-        [Column("product_id")]
-        public int ProductId { get; set; }
+    [Column("product_id")]
+    public int ProductId { get; set; }
 
-        [Column("product_name")]
-        public string ProductName { get; set; }
+    [JsonProperty("ProductName")]
+    [Column("product_name")]
+    public string ProductName { get; set; }
 
-        [Column("description")]
-        public string ProductDescription { get; set; }
+    [JsonProperty("ProductDescription")]
+    [Column("description")]
+    public string ProductDescription { get; set; }
+
+    [JsonProperty("Barcode")]
+    [Column("barcode")]
+    public string Barcode { get; set; }
+
+    [JsonProperty("CompanyId")]
+    [Column("company_id")]
+    public int? CompanyId { get; set; }
+
+     [JsonProperty("CreatedAt")]
+    [Column("created_at")]
+    [DatabaseGenerated(DatabaseGeneratedOption.Computed)] // This tells EF to skip this column on insert
+       public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
 
+    [JsonProperty("Brand")]
+    [Column("brand")]
+    public string Brand { get; set; }
 
-        [Column("company_id")]
-        public int CompanyId { get; set; }
+    [JsonProperty("Upc")]
+    [Column("upc")]
+    public string? Upc { get; set; }
+
+    [JsonProperty("Ean")]
+    [Column("ean")]
+    public string? Ean { get; set; }
+
+    [JsonProperty("Jan")]
+    [Column("jan")]
+    public string Jan { get; set; }
+
+    [JsonProperty("isbn")]
+    [Column("isbn")]
+    public string Isbn { get; set; }
+
+    [JsonProperty("Mpn")]
+    [Column("mpn")]
+    public string? Mpn { get; set; }
+
+    [JsonProperty("Title")]
+    [Column("title")]
+    public string Title { get; set; }
+
+    [JsonProperty("ProductLine")]
+    [Column("product_line")]
+    public string ProductLine { get; set; }
+
+    [JsonProperty("ProductType")]
+    [Column("product_type")]
+    public string ProductType { get; set; }
+
+    [JsonProperty("ProductHighlight")]
+    [Column("product_highlight")]
+    public string ProductHighlight { get; set; }
+
+    [JsonProperty("ProductUrl")]
+    [Column("product_url")]
+    public string ProductUrl { get; set; }
+
+    [JsonProperty("RetailPrice")]
+    [Column("retail_price")]
+    public string RetailPrice { get; set; }
 
     }
     public class Company
@@ -371,6 +433,11 @@ namespace YourNamespace.Models
 
         [Column("company_adress")]
         public string CompanyAddress { get; set; }
+
+
+       
+
+        
 
        
 

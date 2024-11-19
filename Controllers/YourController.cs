@@ -32,7 +32,7 @@ namespace YourNamespace.Controllers
             {
                 return NotFound();
             }
-            return model;
+            return model;   
         }
 
        [AllowAnonymous]

@@ -64,4 +64,4 @@ app.MapGet("/weatherforecast", () =>
 
 app.MapControllers();
 
-app.Run("http://172.20.10.2:5000"); // Ensure the application listens on port 5000
+app.Run("http://localhost:5000"); // Ensure the application listens on port 5000
