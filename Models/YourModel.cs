@@ -366,13 +366,13 @@ namespace YourNamespace.Models
     [Column("mpn")]
     public string? Mpn { get; set; }
 
-    [JsonProperty("Title")]
-    [Column("title")]
-    public string Title { get; set; }
+    // [JsonProperty("Title")]
+    // [Column("title")]
+    // public string Title { get; set; }
 
-    [JsonProperty("ProductLine")]
-    [Column("product_line")]
-    public string ProductLine { get; set; }
+    // [JsonProperty("ProductLine")]
+    // [Column("product_line")]
+    // public string ProductLine { get; set; }
 
     [JsonProperty("ProductType")]
     [Column("product_type")]
@@ -382,13 +382,13 @@ namespace YourNamespace.Models
     [Column("product_highlight")]
     public string ProductHighlight { get; set; }
 
-    [JsonProperty("ProductUrl")]
-    [Column("product_url")]
-    public string ProductUrl { get; set; }
+    // [JsonProperty("ProductUrl")]
+    // [Column("product_url")]
+    // public string ProductUrl { get; set; }
 
-    [JsonProperty("RetailPrice")]
-    [Column("retail_price")]
-    public string RetailPrice { get; set; }
+    // [JsonProperty("RetailPrice")]
+    // [Column("retail_price")]
+    // public string RetailPrice { get; set; }
 
     }
     public class Company
@@ -454,5 +454,14 @@ namespace YourNamespace.Models
     public string CompanyAddress { get; set; }
      public DateTime CreatedAt { get; set; }
 }
+
+
+public class ProductCategory
+{
+     [Key]
+    public int CategoryID { get; set; }
+    public string? CategoryName { get; set; }
+    public DateTime CreatedAt { get; set; }}
+
 
 }

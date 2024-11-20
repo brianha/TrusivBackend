@@ -16,6 +16,34 @@ namespace YourNamespace.Controllers
         {
             _context = context;
         }
+  
+    // Optional: Fetch categories with parent-child relationships
+    // [HttpGet("hierarchy")]
+    // public async Task<IActionResult> GetCategoryHierarchy()
+    // {
+    //     var categories = await _context.ProductCategories.ToListAsync();
+    //     var hierarchy = categories
+    //         .Where(c => c.ParentCategoryId == null)
+    //         .Select(c => new
+    //         {
+    //             c.CategoryID,
+    //             c.CategoryName,
+    //             c.CreatedAt,
+    //             Children = categories.Where(child => child.ParentCategoryId == c.CategoryID).ToList()
+    //         })
+    //         .ToList();
+
+    //     return Ok(hierarchy);
+    // }
+
+         [HttpGet("GetProductCategories")]
+    public async Task<IActionResult> GetCategories()
+    {
+        var categories = await _context.ProductCategories.ToListAsync();
+        return Ok(categories);
+    }
+
+
 
         [HttpPost("add")]
     public async Task<IActionResult> AddProduct([FromBody] Product product)

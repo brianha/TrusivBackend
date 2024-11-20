@@ -29,6 +29,8 @@ namespace YourNamespace
         public DbSet<Product> Products { get; set; }
         public DbSet<Company> Companies { get; set; }
 
+public DbSet<ProductCategory> ProductCategories { get; set; }
+
       
 
 
