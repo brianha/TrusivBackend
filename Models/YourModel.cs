@@ -31,24 +31,7 @@ namespace YourNamespace.Models
         public string? Text { get; set; }
     }
 
-    public class ProductImage
-    {
-        [Key]
-        [Column("image_id")]
-        public int ImageId { get; set; }
-
-        [Column("image_url")]
-        [MaxLength(255)]
-        public string ImageUrl { get; set; }
-
-        [Column("created_at")]
-        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
-        public DateTime CreatedAt { get; set; }
-
-        [ForeignKey("Product")]
-        [Column("product_id")]
-        public int? ProductId { get; set; }
-    }
+   
 
     public class UserProfile
     {
@@ -130,6 +113,40 @@ namespace YourNamespace.Models
         public int SharesCount { get; set; }
     }
 
+public class ProductImage
+{
+    [Key]
+    [Column("image_id")]
+    public int ImageId { get; set; }
+
+    [Column("image_url")]
+    public string ImageUrl { get; set; }
+
+    [Column("created_at")]
+    public DateTime CreatedAt { get; set; }
+
+    [Column("product_id")]
+    public int ProductId { get; set; }
+}
+public class AddProductImageRequest
+{
+    [Required]
+    public int ProductId { get; set; }
+
+    [Required]
+    public string ImageUrl { get; set; }
+}
+
+public class CreatePostRequest
+{
+    [Required]
+    public string Header { get; set; }
+
+    [Required]
+    public string Content { get; set; }
+
+    public string ImageUrl { get; set; }
+}
     public class FeedItemDto
     {
         [Column("name")]
@@ -149,8 +166,9 @@ namespace YourNamespace.Models
 
         [Column("image_url")]
         public string ImageUrl { get; set; }
-
-
+        [Column("profile_image_url")]
+        public string ProfileImageUrl { get; set; } // Add this property
+        
         [Column("content")]
         public string Content { get; set; }
 
@@ -172,6 +190,7 @@ namespace YourNamespace.Models
 
         [Column("type")]
         public string Type { get; set; }
+
     }
 
     public class CompanyDistributorReview
@@ -336,6 +355,12 @@ namespace YourNamespace.Models
     [Column("company_id")]
     public int? CompanyId { get; set; }
 
+    [JsonProperty("ProductCategory")]
+    [Column("product_category")]
+    public int? ProductCategory { get; set; }
+
+
+
      [JsonProperty("CreatedAt")]
     [Column("created_at")]
     [DatabaseGenerated(DatabaseGeneratedOption.Computed)] // This tells EF to skip this column on insert
@@ -374,9 +399,9 @@ namespace YourNamespace.Models
     // [Column("product_line")]
     // public string ProductLine { get; set; }
 
-    [JsonProperty("ProductType")]
-    [Column("product_type")]
-    public string ProductType { get; set; }
+    // [JsonProperty("ProductType")]
+    // [Column("product_type")]
+    // public string ProductType { get; set; }
 
     [JsonProperty("ProductHighlight")]
     [Column("product_highlight")]
@@ -444,6 +469,28 @@ namespace YourNamespace.Models
         // Other company-specific properties can go here
     }
 
+public class ProductAttribute
+{
+        [Key]
+            public int AttributeID { get; set; }
+    public string AttributeName { get; set; }
+}
+
+public class ProductAttributeValueDto
+{
+    public int ProductId { get; set; }
+    public int AttributeId { get; set; }
+    public string Value { get; set; }
+}
+
+
+public class ProductAttributeValue
+{
+    public int ProductAttributeValueID { get; set; }
+    public int ProductID { get; set; }
+    public int AttributeID { get; set; }
+    public string Value { get; set; }
+}
    public class CompanyDto
 {
     public string CompanyName { get; set; }
@@ -455,6 +502,23 @@ namespace YourNamespace.Models
      public DateTime CreatedAt { get; set; }
 }
 
+public class ProductWithAttributesDto
+{
+    public string ProductName { get; set; }
+    public string Description { get; set; }
+    public string Barcode { get; set; }
+    public int CompanyId { get; set; }
+    public string Brand { get; set; }
+    public int CategoryId { get; set; }
+    public string ProductHighlight { get; set; }
+    public List<AttributeDto> Attributes { get; set; }
+}
+
+public class AttributeDto
+{
+    public string Name { get; set; }
+    public string Value { get; set; }
+}
 
 public class ProductCategory
 {

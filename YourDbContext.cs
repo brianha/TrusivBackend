@@ -29,6 +29,11 @@ namespace YourNamespace
         public DbSet<Product> Products { get; set; }
         public DbSet<Company> Companies { get; set; }
 
+         public DbSet<ProductAttribute> ProductAttributes { get; set; }
+    public DbSet<ProductAttributeValue> ProductAttributeValues { get; set; }
+
+    public DbSet<ProductImage> ProductImages { get; set; }
+
 public DbSet<ProductCategory> ProductCategories { get; set; }
 
       
@@ -36,6 +41,7 @@ public DbSet<ProductCategory> ProductCategories { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            
             modelBuilder.Entity<FeedItemDto>().HasNoKey();
             base.OnModelCreating(modelBuilder);
             modelBuilder.Entity<CompanyImage>().ToTable("company_images");

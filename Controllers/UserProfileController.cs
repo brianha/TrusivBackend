@@ -43,28 +43,100 @@ namespace YourNamespace.Controllers
         return Ok(categories);
     }
 
-
-
-        [HttpPost("add")]
-    public async Task<IActionResult> AddProduct([FromBody] Product product)
+[HttpGet("ProductAttributes")]
+public IActionResult GetProductAttributes()
+{
+    var attributes = _context.ProductAttributes.Select(a => new
     {
-        if (product == null || string.IsNullOrEmpty(product.ProductName))
-            return BadRequest("Invalid product data.");
+        a.AttributeID,
+        a.AttributeName
+    }).ToList();
 
-        try
+
+    return Ok(attributes);
+}
+
+
+[HttpPost("ProductAttributesValues")]
+public IActionResult AddProductAttributeValue([FromBody] ProductAttributeValueDto dto)
+{
+    var attributeValue = new ProductAttributeValue
+    {
+        ProductID = dto.ProductId,
+        AttributeID = dto.AttributeId,
+        Value = dto.Value
+    };
+
+    _context.ProductAttributeValues.Add(attributeValue);
+    _context.SaveChanges();
+
+    return Ok(new { Message = "Attribute value added successfully." });
+}
+
+
+[HttpPost("addProductWithAttributes")]
+public async Task<IActionResult> AddProductWithAttributes(ProductWithAttributesDto dto)
+{
+    using var transaction = await _context.Database.BeginTransactionAsync();
+
+    try
+    {
+        // Save Product
+        var product = new Product
         {
-            // Add the new product to the database
-            _context.Products.Add(product);
+            ProductName = dto.ProductName,
+            ProductDescription = dto.Description,
+            Barcode = dto.Barcode,
+            CompanyId = dto.CompanyId,
+            Brand = dto.Brand,
+            ProductCategory = dto.CategoryId,
+            CreatedAt = DateTime.UtcNow,
+            ProductHighlight = dto.ProductHighlight
+        };
+
+        _context.Products.Add(product);
+        await _context.SaveChangesAsync();
+
+        if (dto.Attributes != null && dto.Attributes.Any())
+        {
+            // Fetch existing attributes to ensure they exist
+            var existingAttributes = await _context.ProductAttributes.ToListAsync();
+            var attributeDictionary = existingAttributes.ToDictionary(a => a.AttributeName, a => a.AttributeID);
+
+            foreach (var attribute in dto.Attributes)
+            {
+                // Check if the attribute exists in the ProductAttributes table
+                if (!attributeDictionary.ContainsKey(attribute.Name))
+                {
+                    // Skip adding new attributes to ProductAttributes table
+                    return BadRequest(new { message = $"Attribute '{attribute.Name}' does not exist in the database." });
+                }
+
+                var attributeValue = new ProductAttributeValue
+                {
+                    ProductID = product.ProductId,
+                    AttributeID = attributeDictionary[attribute.Name],
+                    Value = attribute.Value
+                };
+                _context.ProductAttributeValues.Add(attributeValue);
+            }
+
             await _context.SaveChangesAsync();
+        }
 
-            return Ok("Product added successfully.");
-        }
-        catch (Exception ex)
-        {
-            return StatusCode(500, $"Internal server error: {ex.Message}");
-        }
+        await transaction.CommitAsync();
+        return Ok(new { product.ProductId });
     }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Error: {ex.Message}");
+        Console.WriteLine($"Stack Trace: {ex.StackTrace}");
+        return BadRequest(new { message = ex.Message });
+    }
+}
 
+
+ 
         [HttpPost("AddCompany")]
         public async Task<IActionResult> AddCompany([FromBody] CompanyDto companyDto)
         {
@@ -197,26 +269,82 @@ public async Task<ActionResult<IEnumerable<object>>> SearchCompanies([FromQuery]
             }
         }
 
+        [ApiController]
+[Route("api/products")]
+public class ProductsController : ControllerBase
+{
+    private readonly YourDbContext _context;
 
-        [HttpPost("CreatePost")]
-        public async Task<ActionResult<SocialPost>> CreatePost([FromBody] SocialPost newPost)
+    public ProductsController(YourDbContext context)
+    {
+        _context = context;
+    }
+
+    
+ 
+}
+
+
+[HttpPost]
+        [Route("AddProductImage")]
+    public async Task<IActionResult> AddProductImage([FromBody] AddProductImageRequest request)
+    {
+        if (!ModelState.IsValid)
         {
-            if (newPost == null)
-            {
-                return BadRequest("Post data is required");
-            }
-
-            try
-            {
-                _context.SocialPosts.Add(newPost);
-                await _context.SaveChangesAsync();
-                return Ok(newPost);
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, $"Internal server error: {ex.Message}");
-            }
+            return BadRequest("Invalid request data.");
         }
+
+        var newImage = new ProductImage
+        {
+            ProductId = request.ProductId,
+            ImageUrl = request.ImageUrl,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        try
+        {
+            _context.ProductImages.Add(newImage);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { Message = "Image saved successfully!", ImageId = newImage.ImageId });
+        }
+        catch (Exception ex)
+        {
+            // Log the exception
+            return StatusCode(500, "An error occurred while saving the image.");
+        }
+    }
+
+        [HttpPost]
+        [Route("CreatePost")]
+        public async Task<IActionResult> CreatePost([FromBody] CreatePostRequest request)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest("Invalid request data.");
+        }
+
+        // Create a new SocialPost entity
+        var newPost = new SocialPost
+        {
+            UserId = 1, // Provide the user ID dynamically in production
+            PostHeader = request.Header,
+            Content = request.Content,
+            ImageUrl = request.ImageUrl,
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow,
+            LikeCount = 0,
+            CommentCount = 0,
+            BookmarkCount = 0,
+            SharesCount = 0
+        };
+
+        // Add and save to the database
+        _context.SocialPosts.Add(newPost);
+        await _context.SaveChangesAsync();
+
+        return Ok(new { Message = "Post created successfully!", PostId = newPost.PostId });
+    }
 
         [HttpPost("upload")]
         public async Task<IActionResult> UploadProfileImage([FromForm] IFormFile file, [FromForm] int Id)
@@ -245,7 +373,7 @@ public async Task<ActionResult<IEnumerable<object>>> SearchCompanies([FromQuery]
         //     var userProfile = await _context.UserProfile.FindAsync(Id);
         //     if (userProfile == null || userProfile.ProfileImage == null)
         //     {
-        //         return NotFound();
+        //         return NotFound()    ;
         //     }
 
         //     return File(userProfile.ProfileImage, "image/jpeg");
@@ -264,112 +392,143 @@ public async Task<ActionResult<IEnumerable<object>>> SearchCompanies([FromQuery]
         }
 
 
-        [HttpGet("combined-feed")]
-        public async Task<ActionResult<IEnumerable<FeedItemDto>>> GetCombinedFeed()
+      [HttpGet("combined-feed")]
+public async Task<ActionResult<IEnumerable<FeedItemDto>>> GetCombinedFeed()
+{
+    try
+    {
+      var socialPosts = await _context.SocialPosts
+    .Join(_context.UserProfile,
+          post => post.UserId,
+          user => user.UserId,
+          (post, user) => new FeedItemDto
+          {
+              Name = user.Name,
+              ProfileImageUrl = user.ProfileImageUrl ?? "default_profile.jpg", // Add profile image handling
+              CreatedAt = post.CreatedAt,
+              ImageUrl = post.ImageUrl,
+              Content = post.Content,
+              PostHeader = post.PostHeader,
+              LikeCount = post.LikeCount,
+              CommentCount = post.CommentCount,
+              BookmarkCount = post.BookmarkCount,
+              SharesCount = post.SharesCount,
+              Type = "social_post"
+          })
+    .ToListAsync();
+
+        Console.WriteLine($"DEBUG: Social Posts Count: {socialPosts.Count}");
+        foreach (var post in socialPosts)
         {
-            // Fetch social posts
-            var socialPosts = await _context.SocialPosts
-                .Join(_context.UserProfile,
-                      post => post.UserId,
-                      user => user.UserId,
-                      (post, user) => new FeedItemDto
-                      {
-                          Name = user.Name,
-                          CreatedAt = post.CreatedAt,
-                          ImageUrl = post.ImageUrl,
-                          Content = post.Content,
-                          PostHeader = post.PostHeader, // Set PostHeader for social posts
-                          LikeCount = post.LikeCount,
-                          CommentCount = post.CommentCount,
-                          BookmarkCount = post.BookmarkCount,
-                          SharesCount = post.SharesCount,
-                          Type = "social_post"
-                      })
-                .ToListAsync();
-
-            // Fetch product reviews
-            var productReviews = await _context.Reviews
-                .Join(_context.UserProfile,
-                      review => review.UserId,
-                      user => user.UserId,
-                      (review, user) => new
-                      {
-                          review,
-                          user
-                      })
-                .Join(_context.ProductImage,
-                      reviewUser => reviewUser.review.ProductId,
-                      productImage => productImage.ProductId,  // Join on ProductId to fetch image
-                      (reviewUser, productImage) => new FeedItemDto
-                      {
-                          Name = reviewUser.user.Name,
-                          CreatedAt = reviewUser.review.CreatedAt,
-                          ImageUrl = productImage.ImageUrl,
-                          Content = reviewUser.review.ReviewText,
-                          ReviewId = reviewUser.review.ReviewId,
-                          Rating = reviewUser.review.Rating ?? 1,
-                          LikeCount = reviewUser.review.LikeCount,
-                          CommentCount = reviewUser.review.CommentCount,
-                          BookmarkCount = reviewUser.review.BookmarkCount,
-                          SharesCount = reviewUser.review.SharesCount,
-                          ProductName = _context.Products
-                                               .Where(p => p.ProductId == reviewUser.review.ProductId)
-                                               .Select(p => p.ProductName)
-                                               .FirstOrDefault(), // Fetch ProductName
-                          CompanyName = _context.Companies
-                                                .Where(c => c.CompanyId == _context.Products
-                                                                                   .Where(p => p.ProductId == reviewUser.review.ProductId)
-                                                                                   .Select(p => p.CompanyId)
-                                                                                   .FirstOrDefault())
-                                                .Select(c => c.Name)
-                                                .FirstOrDefault(), // Fetch CompanyName
-                          Type = "product_review"
-                      })
-                .ToListAsync();
-
-            // Fetch company or distributor reviews
-            var companyDistributorReviews = await _context.CompanyDistributorReviews
-                .Join(_context.UserProfile,
-                      review => review.UserId,
-                      user => user.UserId,
-                      (review, user) => new
-                      {
-                          review,
-                          user
-                      })
-                .Join(_context.CompanyImage,
-                      reviewUser => reviewUser.review.CompanyDistributorId,
-                      companyImage => companyImage.CompanyId,  // Assuming CompanyId is correct in CompanyImages
-                      (reviewUser, companyImage) => new FeedItemDto
-                      {
-                          Name = reviewUser.user.Name,
-                          CreatedAt = reviewUser.review.CreatedAt,
-                          ImageUrl = companyImage.ImageUrl,
-                          Content = reviewUser.review.ReviewText,
-                          ReviewId = reviewUser.review.ReviewId,
-                          AverageRating = (reviewUser.review.EnvironmentalRating +
-                                           reviewUser.review.SocialRating +
-                                           reviewUser.review.GovernanceRating) / 3, // Calculate average rating
-                          LikeCount = reviewUser.review.LikeCount,
-                          CommentCount = reviewUser.review.CommentCount,
-                          BookmarkCount = reviewUser.review.BookmarkCount,
-                          SharesCount = reviewUser.review.SharesCount,
-                          CompanyName = _context.Companies
-                                                .Where(c => c.CompanyId == reviewUser.review.CompanyDistributorId)
-                                                .Select(c => c.Name)
-                                                .FirstOrDefault(), // Fetch CompanyName for reviews
-                          Type = "company_distributor_review"
-                      })
-                .ToListAsync();
-
-            // Combine and sort by CreatedAt
-            var combinedFeed = socialPosts.Concat(productReviews)
-                                          .Concat(companyDistributorReviews)
-                                          .OrderByDescending(item => item.CreatedAt)
-                                          .ToList();
-
-            return Ok(combinedFeed);
+            Console.WriteLine($"DEBUG: Social Post - Name: {post.Name}, CreatedAt: {post.CreatedAt}");
         }
+
+        // Fetch product reviews
+       var productReviews = await _context.Reviews
+    .Join(_context.UserProfile,
+          review => review.UserId,
+          user => user.UserId,
+          (review, user) => new { review, user })
+    .GroupJoin(_context.ProductImage,
+               reviewUser => reviewUser.review.ProductId,
+               productImage => productImage.ProductId,
+               (reviewUser, productImages) => new { reviewUser, productImage = productImages.FirstOrDefault() })
+    .Select(x => new FeedItemDto
+    {
+        Name = x.reviewUser.user.Name,
+        ProfileImageUrl = x.reviewUser.user.ProfileImageUrl ?? "default_profile.jpg", // Add profile image handling
+        CreatedAt = x.reviewUser.review.CreatedAt,
+        ImageUrl = x.productImage != null ? x.productImage.ImageUrl : "default_image.jpg",
+        Content = x.reviewUser.review.ReviewText,
+        ReviewId = x.reviewUser.review.ReviewId,
+        Rating = x.reviewUser.review.Rating ?? 1,
+        LikeCount = x.reviewUser.review.LikeCount,
+        CommentCount = x.reviewUser.review.CommentCount,
+        BookmarkCount = x.reviewUser.review.BookmarkCount,
+        SharesCount = x.reviewUser.review.SharesCount,
+        ProductName = _context.Products
+                              .Where(p => p.ProductId == x.reviewUser.review.ProductId)
+                              .Select(p => p.ProductName)
+                              .FirstOrDefault() ?? "Unknown Product",
+        CompanyName = _context.Companies
+                              .Where(c => c.CompanyId == _context.Products
+                                                       .Where(p => p.ProductId == x.reviewUser.review.ProductId)
+                                                       .Select(p => p.CompanyId)
+                                                       .FirstOrDefault())
+                              .Select(c => c.Name)
+                              .FirstOrDefault() ?? "Unknown Company",
+        Type = "product_review"
+    })
+    .ToListAsync();
+
+
+        Console.WriteLine($"DEBUG: Product Reviews Count: {productReviews.Count}");
+        foreach (var review in productReviews)
+        {
+            Console.WriteLine($"DEBUG: Product Review - Name: {review.Name}, Product: {review.ProductName}, CreatedAt: {review.CreatedAt}");
+        }
+
+        // Fetch company or distributor reviews
+       var companyDistributorReviews = await _context.CompanyDistributorReviews
+    .Join(_context.UserProfile,
+          review => review.UserId,
+          user => user.UserId,
+          (review, user) => new { review, user })
+    .GroupJoin(_context.CompanyImage,
+               reviewUser => reviewUser.review.CompanyDistributorId,
+               companyImage => companyImage.CompanyId,
+               (reviewUser, companyImages) => new { reviewUser, companyImage = companyImages.FirstOrDefault() })
+    .Select(x => new FeedItemDto
+    {
+        Name = x.reviewUser.user.Name,
+        ProfileImageUrl = x.reviewUser.user.ProfileImageUrl ?? "default_profile.jpg", // Add profile image handling
+        CreatedAt = x.reviewUser.review.CreatedAt,
+        ImageUrl = x.companyImage != null ? x.companyImage.ImageUrl : "default_image.jpg",
+        Content = x.reviewUser.review.ReviewText,
+        ReviewId = x.reviewUser.review.ReviewId,
+        AverageRating = 1,
+        LikeCount = x.reviewUser.review.LikeCount,
+        CommentCount = x.reviewUser.review.CommentCount,
+        BookmarkCount = x.reviewUser.review.BookmarkCount,
+        SharesCount = x.reviewUser.review.SharesCount,
+        CompanyName = _context.Companies
+                              .Where(c => c.CompanyId == x.reviewUser.review.CompanyDistributorId)
+                              .Select(c => c.Name)
+                              .FirstOrDefault() ?? "Unknown Company",
+        Type = "company_distributor_review"
+    })
+    .ToListAsync();
+
+
+        Console.WriteLine($"DEBUG: Company Distributor Reviews Count: {companyDistributorReviews.Count}");
+        foreach (var review in companyDistributorReviews)
+        {
+            Console.WriteLine($"DEBUG: Company Review - Name: {review.Name}, Company: {review.CompanyName}, CreatedAt: {review.CreatedAt}");
+        }
+
+        // Combine and sort by CreatedAt
+        var combinedFeed = socialPosts.Concat(productReviews)
+                                      .Concat(companyDistributorReviews)
+                                      .OrderByDescending(item => item.CreatedAt)
+                                      .ToList();
+
+        Console.WriteLine($"DEBUG: Combined Feed Count: {combinedFeed.Count}");
+        foreach (var item in combinedFeed)
+        {
+            Console.WriteLine($"DEBUG: Combined Feed Item - Type: {item.Type}, Name: {item.Name}, CreatedAt: {item.CreatedAt}");
+        }
+
+        return Ok(combinedFeed);
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"ERROR: {ex.Message}");
+        Console.WriteLine($"STACK TRACE: {ex.StackTrace}");
+        return StatusCode(500, "Internal Server Error");
+    }
+}
+
+
 
     }
 
