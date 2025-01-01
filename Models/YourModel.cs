@@ -32,6 +32,11 @@ namespace YourNamespace.Models
     }
 
    
+public class AddCompanyImageRequest
+{
+    public int CompanyId { get; set; }
+    public string ImageUrl { get; set; }
+}
 
     public class UserProfile
     {
@@ -243,6 +248,9 @@ public class CreatePostRequest
 
         [Column("created_at")]
         public DateTime CreatedAt { get; set; }
+
+         [Column("average_rating")]
+        public decimal AverageRating { get; set; }
     }
 
     public class Reviews

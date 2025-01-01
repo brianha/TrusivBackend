@@ -284,6 +284,85 @@ public class ProductsController : ControllerBase
  
 }
 
+[HttpGet]
+[Route("companyDistributorId")]
+public async Task<IActionResult> GetReviews(int companyDistributorId)
+{
+    var reviews = await _context.CompanyDistributorReviews
+        .Where(r => r.CompanyDistributorId == companyDistributorId)
+        .Join(
+            _context.Companies, // Join with the Companies table
+            review => review.CompanyDistributorId, // Join condition (adjust if necessary)
+            company => company.CompanyId, // Corresponding field in Companies table
+            (review, company) => new { review, company }
+        )
+        .Join(
+            _context.CompanyImage, // Join with the CompanyImages table
+            combined => combined.company.CompanyId, // Join condition
+            image => image.CompanyId, // Corresponding field in CompanyImages table
+            (combined, image) => new
+            {
+                combined.review.ReviewId,
+                combined.review.CompanyDistributorId,
+                combined.review.UserId,
+                combined.review.EnvironmentalRating,
+                combined.review.SocialRating,
+                combined.review.GovernanceRating,
+                combined.review.EnvironmentalComment,
+                combined.review.SocialComment,
+                combined.review.GovernanceComment,
+                combined.review.CreatedAt,
+                combined.review.AverageRating,
+                combined.review.ReviewText,
+                combined.review.LikeCount,
+                combined.review.CommentCount,
+                combined.review.SharesCount,
+                combined.review.BookmarkCount,
+                CompanyName = combined.company.Name, // Add Company Name
+                CompanyImageUrl = image.ImageUrl // Add Company Image URL
+            }
+        )
+        .ToListAsync();
+
+    return Ok(reviews);
+}
+
+
+[HttpPost]
+ [HttpPost("AddCompanyImage")]
+   public async Task<IActionResult> AddCompanyImage([FromBody] AddCompanyImageRequest request)
+    {
+        if (request == null || string.IsNullOrEmpty(request.ImageUrl) || request.CompanyId <= 0)
+        {
+            return BadRequest("Invalid request payload.");
+        }
+
+        // Check if the company exists
+        var companyExists = await _context.Companies.AnyAsync(c => c.CompanyId == request.CompanyId);
+        if (!companyExists)
+        {
+            return NotFound("Company not found.");
+        }
+
+        // Add the new image entry
+        var companyImage = new CompanyImage
+        {
+            CompanyId = request.CompanyId,
+            ImageUrl = request.ImageUrl,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        try
+        {
+            _context.CompanyImage.Add(companyImage);
+            await _context.SaveChangesAsync();
+            return Ok(new { Message = "Company image saved successfully.", ImageId = companyImage.ImageId });
+        }
+        catch (Exception ex)
+        {
+            return StatusCode(500, $"Internal server error: {ex.Message}");
+        }
+    }
 
 [HttpPost]
         [Route("AddProductImage")]
