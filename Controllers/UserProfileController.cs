@@ -503,7 +503,7 @@ public async Task<ActionResult<IEnumerable<FeedItemDto>>> GetCombinedFeed()
         }
 
         // Fetch product reviews
-       var productReviews = await _context.Reviews
+      var productReviews = await _context.Reviews
     .Join(_context.UserProfile,
           review => review.UserId,
           user => user.UserId,
@@ -514,8 +514,9 @@ public async Task<ActionResult<IEnumerable<FeedItemDto>>> GetCombinedFeed()
                (reviewUser, productImages) => new { reviewUser, productImage = productImages.FirstOrDefault() })
     .Select(x => new FeedItemDto
     {
+        // Existing fields
         Name = x.reviewUser.user.Name,
-        ProfileImageUrl = x.reviewUser.user.ProfileImageUrl ?? "default_profile.jpg", // Add profile image handling
+        ProfileImageUrl = x.reviewUser.user.ProfileImageUrl ?? "default_profile.jpg",
         CreatedAt = x.reviewUser.review.CreatedAt,
         ImageUrl = x.productImage != null ? x.productImage.ImageUrl : "default_image.jpg",
         Content = x.reviewUser.review.ReviewText,
@@ -536,9 +537,16 @@ public async Task<ActionResult<IEnumerable<FeedItemDto>>> GetCombinedFeed()
                                                        .FirstOrDefault())
                               .Select(c => c.Name)
                               .FirstOrDefault() ?? "Unknown Company",
-        Type = "product_review"
+        Type = "product_review",
+
+        // ***** NEW: Add product description from the Products table *****
+        Description = _context.Products
+                              .Where(p => p.ProductId == x.reviewUser.review.ProductId)
+                              .Select(p => p.ProductDescription)
+                              .FirstOrDefault() ?? "No description available"
     })
     .ToListAsync();
+
 
 
         Console.WriteLine($"DEBUG: Product Reviews Count: {productReviews.Count}");

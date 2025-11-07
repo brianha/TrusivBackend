@@ -196,6 +196,9 @@ public class CreatePostRequest
         [Column("type")]
         public string Type { get; set; }
 
+          // ***** Add this for the product description *****
+    public string? Description { get; set; }
+
     }
 
     public class CompanyDistributorReview
